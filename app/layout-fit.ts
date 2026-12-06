@@ -1,17 +1,20 @@
 // Project board positions onto the felt for rendering. Move rules use board units.
-export const BOARD_ASPECT=.54;
-const TILE_WIDTH=23;
+export const BOARD_COLUMNS=5;
+export const BOARD_ROWS=7;
+export const BOARD_LAYERS=4;
+export const BOARD_ASPECT=.57;
+const BOARD_INSET=2;
 const TILE_ASPECT=1.24;
+const COLUMN_STEP=(100-2*BOARD_INSET)/BOARD_COLUMNS;
+const ROW_STEP=(100-2*BOARD_INSET)/BOARD_ROWS;
+const TILE_WIDTH=COLUMN_STEP*.95;
 const TILE_HEIGHT=TILE_WIDTH*TILE_ASPECT*BOARD_ASPECT;
-const ROW_STEP=15.6;
-const COLUMN_STEP=24.1;
-// Keep all three layers' depth offsets inside the gaps between board cells.
-// A raised rim must never cover the tap target in a neighboring row or column.
-const STACK_LIFT=(ROW_STEP-TILE_HEIGHT)/3;
-const STACK_SHIFT=(COLUMN_STEP-TILE_WIDTH)/3;
+// Keep raised tile edges within their cells so neighboring taps stay independent.
+const STACK_LIFT=(ROW_STEP-TILE_HEIGHT)/BOARD_LAYERS;
+const STACK_SHIFT=(COLUMN_STEP-TILE_WIDTH)/BOARD_LAYERS;
 
 export function tileBounds({x,y,z}:{x:number,y:number,z:number}){
- return {left:x*COLUMN_STEP+2+z*STACK_SHIFT,top:y*ROW_STEP+2-z*STACK_LIFT,width:TILE_WIDTH,height:TILE_HEIGHT};
+ return {left:x*COLUMN_STEP+BOARD_INSET+z*STACK_SHIFT,top:y*ROW_STEP+BOARD_INSET-z*STACK_LIFT,width:TILE_WIDTH,height:TILE_HEIGHT};
 }
 
 export function fitTable(width:number,height:number){

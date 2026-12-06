@@ -1,6 +1,6 @@
 // Active completion time is hidden during play. Faster tiers grant bonuses for the next game.
 export const CONFIG = {
-  pairCount:18, librarySize:77, availablePairCount:77, rackCapacity:4, initialResources:1, rewardVideoSeconds:3,
+  pairCount:36, librarySize:77, availablePairCount:77, rackCapacity:4, initialResources:1, rewardVideoSeconds:3,
   unavailablePairIds:[] as readonly number[],
   // All 77 pairs are available.
   // Level 1 introduces the board; later levels progressively conceal more tile faces.
