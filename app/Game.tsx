@@ -15,13 +15,14 @@ import {InstallControl} from './InstallControl';
 const rewardedAds={async show(onProgress:(n:number)=>void){for(let n=CONFIG.rewardVideoSeconds;n>0;n--){onProgress(n);await new Promise(r=>setTimeout(r,1000))}return true}};
 const fmt=(n:number)=>`${Math.floor(n/60)}:${String(Math.floor(n%60)).padStart(2,'0')}`;
 const AGE_PREF='mah-age-ok';
+const bestTimeKey=(level:number)=>`mah-best-${CONFIG.pairCount}-pairs-level-${level}`;
 export default function App({initialGame}:{initialGame:ReturnType<typeof newGame>}){const [g,setG]=useState(initialGame);const [video,setVideo]=useState<Resource|null>(null);const [count,setCount]=useState(3);const [help,setHelp]=useState(false);const [best,setBest]=useState(0);const [quiet,setQuiet]=useState(false);const [intro,setIntro]=useState(true);const [introLeaving,setIntroLeaving]=useState(false);const [ageGate,setAgeGate]=useState<'pending'|'needed'|'ok'|'left'>(()=>{if(typeof window==='undefined')return 'pending';try{return localStorage.getItem(AGE_PREF)==='true'?'ok':'needed'}catch{return 'needed'}});
 const peeks=useRef<PeekPositions>({});
 const [inspected,setInspected]=useState<number|null>(null);
 function onInspect(key:number){const t=g.board.find(t=>t.key===key);setInspected(t?.hidden&&!free(t,g.board)?key:null)}
 function onPeek(key:number,offset:{x:number,y:number}){const next={...peeks.current};if(!offset.x&&!offset.y)delete next[key];else next[key]=offset;peeks.current=next;if(offset.x||offset.y)setInspected(previous=>inspectionAfterPeek(g.board,next,previous))}
 useEffect(()=>{const raw=Number(localStorage.getItem('mah-level')||1);const level=Number.isSafeInteger(raw)&&raw>0?raw:1;if(level!==initialGame.level)setG(newGame({},level))},[]);
-useEffect(()=>{peeks.current={};setInspected(null);setBest(Number(localStorage.getItem(`mah-best-level-${g.level}`)||(g.level===1?localStorage.getItem('mah-best-time-v2'):0)||0))},[g.level]);
+useEffect(()=>{peeks.current={};setInspected(null);setBest(Number(localStorage.getItem(bestTimeKey(g.level))||0))},[g.level]);
 function startLevel(level:number,bonus:Partial<Record<Resource,number>>={}){peeks.current={};setInspected(null);setIntroLeaving(false);setIntro(true);localStorage.setItem('mah-level',String(level));setG(newGame(bonus,level))}
 function enterLevel(){if(introLeaving)return;setIntroLeaving(true);window.setTimeout(()=>{setIntro(false);setIntroLeaving(false)},650)}
 const viewport=useRef<HTMLElement>(null),tableStage=useRef<HTMLDivElement>(null),rackRef=useRef<HTMLDivElement>(null);
@@ -32,7 +33,7 @@ useEffect(()=>{setQuiet(localStorage.getItem('mah-quiet')==='true')},[]);
 useEffect(()=>{try{setAgeGate(localStorage.getItem(AGE_PREF)==='true'?'ok':'needed')}catch{setAgeGate('needed')}},[]);
 useEffect(()=>{document.getElementById('app-splash')?.remove()},[]);
 useEffect(()=>{if(intro||!g.started||g.reveal||g.status!=='playing'||video||help)return;let last=performance.now();const id=setInterval(()=>{const now=performance.now();const delta=(now-last)/1000;last=now;setG(g=>tick(g,delta))},100);return()=>clearInterval(id)},[intro,g.started,g.reveal,g.status,video,help]);
-useEffect(()=>{if(g.status==='won'&&(!best||g.elapsed<best)){setBest(g.elapsed);localStorage.setItem(`mah-best-level-${g.level}`,String(g.elapsed))}},[g.status,g.elapsed,best,g.level]);
+useEffect(()=>{if(g.status==='won'&&(!best||g.elapsed<best)){setBest(g.elapsed);localStorage.setItem(bestTimeKey(g.level),String(g.elapsed))}},[g.status,g.elapsed,best,g.level]);
 function resource(r:Resource){if(r==='shuffle'||r==='undo')setInspected(null);if(g.resources[r])setG(g=>use(g,r));else{setCount(CONFIG.rewardVideoSeconds);setVideo(r);rewardedAds.show(setCount).then(earned=>{if(earned)setG(g=>({...g,resources:{...g.resources,[r]:g.resources[r]+1}}));setVideo(null)})}}
 function tile(t:Tile,rack=false){return <TileButton key={`${g.level}-${t.key}`} tile={t} rack={rack} playable={!rack&&free(t,g.board)} inspectable={!rack&&uncovered(t,g.board)&&g.status==='playing'&&!g.reveal} hinted={g.highlight.includes(t.key)} visible={rack||inspectedFaceVisible(t,g.board,inspected)} level={g.level} onPeek={onPeek} onInspect={onInspect} onBlocked={()=>setG(g=>({...g,message:!uncovered(t,g.board)?'Move the tile covering this one first.':'Open a left or right edge first.'}))} onSelect={()=>setG(g=>select(g,t.key))}/>}
 const danger=g.rack.length===CONFIG.rackCapacity;

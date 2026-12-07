@@ -1,4 +1,5 @@
 import {CONFIG} from './config';
+import {BOARD_COLUMNS,BOARD_ROWS} from './layout-fit';
 export {CONFIG} from './config';
 export type Resource='hint'|'undo'|'shuffle';
 export type Tile={key:number,x:number,y:number,z:number,pair:number,half:'a'|'b',hidden?:boolean};
@@ -23,7 +24,17 @@ export function free(t:Tile,board:Tile[]){
 }
 function random<T>(a:T[]){const out=[...a];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out}
 export function order(board:Tile[]){let left=[...board];const seq:Tile[]=[];while(left.length){const t=random(left.filter(t=>free(t,left)))[0];if(!t)throw Error('Invalid geometry');seq.push(t);left=left.filter(b=>b.key!==t.key)}return seq}
-export function geometry(){const out:Tile[]=[];for(let z=0;z<3;z++){const w=z===2?2:4,h=z===0?6:2;for(let y=0;y<h;y++)for(let x=0;x<w;x++)out.push({key:out.length,x:x+(4-w)/2,y:y+(6-h)/2,z,pair:0,half:'a'})}return out}
+export function geometry():Tile[]{
+ const layers=[[BOARD_COLUMNS,BOARD_ROWS],[5,5],[3,3],[3,1]];
+ const tiles:Tile[]=[];
+ for(const [z,[width,height]] of layers.entries()){
+  const left=(BOARD_COLUMNS-width)/2,top=(BOARD_ROWS-height)/2;
+  for(let y=0;y<height;y++){
+   for(let x=0;x<width;x++)tiles.push({key:tiles.length,x:x+left,y:y+top,z,pair:0,half:'a'});
+  }
+ }
+ return tiles;
+}
 // Deal from a legal removal sequence: both halves of each pair must be free
 // before either is picked. Backtrack if an earlier choice leaves a lone free tile.
 function pairOrder(board:Tile[],dead=new Set<string>()):Tile[]|null{
