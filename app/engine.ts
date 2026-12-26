@@ -3,12 +3,13 @@ import {BOARD_COLUMNS,BOARD_ROWS} from './layout-fit';
 export {CONFIG} from './config';
 export type Resource='hint'|'undo'|'shuffle';
 export type Tile={key:number,x:number,y:number,z:number,pair:number,half:'a'|'b',hidden?:boolean};
-// Keep the five replacements separate from older artwork in the PWA cache.
-const revisedPairs = new Set([28, 42, 44, 46, 50]);
+// Keep replaced artwork separate from older files in the PWA cache.
+const revisedPairs20261125 = new Set([28, 42, 46, 50]);
+const revisedPairs20261226 = new Set([5, 6, 15, 19, 20, 21, 23, 24, 25, 27, 29, 30, 34, 36, 37, 44, 55, 77, 79, 80, 81, 82, 83, 84, 85, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 104]);
 export const manifest = Array.from({length:CONFIG.librarySize}, (_, i) => {
  const id = i + 1;
  const base = `/images/pairs/pair-${String(id).padStart(2, '0')}`;
- const revision = revisedPairs.has(id) ? '?v=20261125' : '';
+ const revision = revisedPairs20261226.has(id) ? '?v=20261226' : revisedPairs20261125.has(id) ? '?v=20261125' : '';
  return {id, a:`${base}-a.webp${revision}`, b:`${base}-b.webp${revision}`, reveal:`${base}-reveal.webp${revision}`};
 });
 // Each tile occupies one board unit. Render offsets only show depth.
